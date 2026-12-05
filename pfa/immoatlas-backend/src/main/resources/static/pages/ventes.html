@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Ventes — IMMO ATLAS</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="app">
+  <div class="sidebar">
+    <div class="brand">IMMO ATLAS</div>
+    <a href="/pages/dashboard.html">Tableau de bord</a>
+    <a href="/pages/projets.html">Projets</a>
+    <a href="/pages/biens.html">Biens</a>
+    <a href="/pages/clients.html">Clients</a>
+    <a href="/pages/reservations.html">Réservations</a>
+    <a href="/pages/ventes.html">Ventes</a>
+    <a href="/pages/paiements.html">Paiements</a>
+    <a href="#" onclick="deconnecter()">Se déconnecter</a>
+  </div>
+
+  <div class="main">
+    <h1>Ventes</h1>
+
+    <div class="card">
+      <h3>Nouvelle vente</h3>
+      <div id="erreur" style="color:red;"></div>
+
+      <select id="idBien"></select>
+      <select id="idsClients" multiple size="4"></select>
+      <p style="font-size:12px;color:#888;">Maintenez Ctrl pour choisir plusieurs clients (co-acquéreurs)</p>
+      <input type="number" id="prixVente" placeholder="Prix de vente (DH)">
+      <select id="modePaiement">
+        <option value="ESPECES">Espèces</option>
+        <option value="CHEQUE">Chèque</option>
+        <option value="VIREMENT">Virement</option>
+      </select>
+      <button onclick="creerVente()">Créer la vente</button>
+    </div>
+
+    <div class="card">
+      <h3>Liste des ventes</h3>
+      <table>
+        <thead>
+          <tr><th>Référence</th><th>Bien</th><th>Prix</th><th>Statut</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script>
+async function chargerSelects() {
+  const tousLesBiens = await apiGet("/api/biens");
+  const biensVendables = tousLesBiens.filter(b => b.statut !== "VENDU");
+  document.getElementById("idBien").innerHTML = biensVendables.length
+    ? biensVendables.map(b => `<option value="${b.idBien}" data-prix="${b.prix}">${b.reference} - ${b.prix} DH</option>`).join("")
+    : `<option value="">Aucun bien vendable</option>`;
+
+  const clients = await apiGet("/api/clients");
+  document.getElementById("idsClients").innerHTML =
+    clients.map(c => `<option value="${c.idClient}">${c.prenom} ${c.nom}</option>`).join("");
+}
+
+async function charger() {
+  const ventes = await apiGet("/api/ventes");
+  const tbody = document.getElementById("tbody");
+  tbody.innerHTML = "";
+  ventes.forEach(v => {
+    tbody.innerHTML += `
+      <tr>
+        <td>${v.reference}</td>
+        <td>${v.bien ? v.bien.reference : "-"}</td>
+        <td>${v.prixVente} DH</td>
+        <td>${v.statut}</td>
+        <td>
+          ${v.statut === "EN_COURS" ? `
+            <button onclick="valider(${v.idVente})">Valider</button>
+            <button onclick="annuler(${v.idVente})">Annuler</button>
+          ` : ""}
+          <a href="/pages/paiements.html?vente=${v.idVente}">Paiements</a>
+        </td>
+      </tr>
+    `;
+  });
+}
+
+async function creerVente() {
+  const idBien = document.getElementById("idBien").value;
+  const idsClients = Array.from(document.getElementById("idsClients").selectedOptions).map(o => parseInt(o.value));
+  const prixVente = document.getElementById("prixVente").value;
+  const modePaiement = document.getElementById("modePaiement").value;
+
+  if (!idBien || idsClients.length === 0 || !prixVente) {
+    document.getElementById("erreur").innerText = "Bien, client(s) et prix sont obligatoires.";
+    return;
+  }
+
+  const utilisateurConnecte = 1; // Admin par defaut
+
+  try {
+    await apiPost("/api/ventes", {
+      idBien: parseInt(idBien),
+      idsClients: idsClients,
+      idUtilisateur: utilisateurConnecte,
+      prixVente: parseFloat(prixVente),
+      modePaiement: modePaiement
+    });
+    document.getElementById("erreur").innerText = "";
+    document.getElementById("prixVente").value = "";
+    await chargerSelects();
+    await charger();
+  } catch (e) {
+    document.getElementById("erreur").innerText = e.message;
+  }
+}
+
+async function valider(id) {
+  if (!confirm("Valider cette vente ? Le bien passera au statut VENDU.")) return;
+  await apiPut("/api/ventes/" + id + "/valider");
+  await chargerSelects();
+  await charger();
+}
+
+async function annuler(id) {
+  await apiPut("/api/ventes/" + id + "/annuler");
+  await chargerSelects();
+  await charger();
+}
+
+document.getElementById("idBien").addEventListener("change", (e) => {
+  const opt = e.target.selectedOptions[0];
+  if (opt && opt.dataset.prix) document.getElementById("prixVente").value = opt.dataset.prix;
+});
+
+verifierConnexion();
+chargerSelects();
+charger();
+</script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Tableau de bord — IMMO ATLAS</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="app">
+  <div class="sidebar">
+    <div class="brand">IMMO ATLAS</div>
+    <a href="/pages/dashboard.html">Tableau de bord</a>
+    <a href="/pages/projets.html">Projets</a>
+    <a href="/pages/biens.html">Biens</a>
+    <a href="/pages/clients.html">Clients</a>
+    <a href="/pages/reservations.html">Réservations</a>
+    <a href="/pages/ventes.html">Ventes</a>
+    <a href="/pages/paiements.html">Paiements</a>
+    <a href="#" onclick="deconnecter()">Se déconnecter</a>
+  </div>
+
+  <div class="main">
+    <h1>Tableau de bord</h1>
+    <div class="card">
+      <p><strong>Nombre de projets :</strong> <span id="nbProjets">-</span></p>
+      <p><strong>Nombre de biens :</strong> <span id="nbBiens">-</span></p>
+      <p><strong>Nombre de clients :</strong> <span id="nbClients">-</span></p>
+    </div>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script>
+async function charger() {
+  const projets = await apiGet("/api/projets");
+  const biens = await apiGet("/api/biens");
+  const clients = await apiGet("/api/clients");
+
+  document.getElementById("nbProjets").innerText = projets.length;
+  document.getElementById("nbBiens").innerText = biens.length;
+  document.getElementById("nbClients").innerText = clients.length;
+}
+
+verifierConnexion();
+charger();
+</script>
+</body>
+</html>

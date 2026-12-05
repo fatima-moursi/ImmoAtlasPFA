@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Clients — IMMO ATLAS</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="app">
+  <div class="sidebar">
+    <div class="brand">IMMO ATLAS</div>
+    <a href="/pages/dashboard.html">Tableau de bord</a>
+    <a href="/pages/projets.html">Projets</a>
+    <a href="/pages/biens.html">Biens</a>
+    <a href="/pages/clients.html">Clients</a>
+    <a href="/pages/reservations.html">Réservations</a>
+    <a href="/pages/ventes.html">Ventes</a>
+    <a href="/pages/paiements.html">Paiements</a>
+    <a href="#" onclick="deconnecter()">Se déconnecter</a>
+  </div>
+
+  <div class="main">
+    <h1>Clients</h1>
+
+    <div class="card">
+      <h3>Nouveau client</h3>
+      <div id="erreur" style="color:red;"></div>
+      <input type="text" id="nom" placeholder="Nom">
+      <input type="text" id="prenom" placeholder="Prénom">
+      <input type="text" id="cin" placeholder="CIN">
+      <input type="text" id="telephone" placeholder="Téléphone">
+      <input type="email" id="email" placeholder="Email">
+      <button onclick="creerClient()">Ajouter</button>
+    </div>
+
+    <div class="card">
+      <h3>Liste des clients</h3>
+      <table>
+        <thead>
+          <tr><th>Nom</th><th>CIN</th><th>Téléphone</th><th>Email</th></tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script>
+async function charger() {
+  const clients = await apiGet("/api/clients");
+  const tbody = document.getElementById("tbody");
+  tbody.innerHTML = "";
+  clients.forEach(c => {
+    tbody.innerHTML += `
+      <tr>
+        <td>${c.prenom} ${c.nom}</td>
+        <td>${c.cin}</td>
+        <td>${c.telephone || "-"}</td>
+        <td>${c.email || "-"}</td>
+      </tr>
+    `;
+  });
+}
+
+async function creerClient() {
+  const nom = document.getElementById("nom").value;
+  const prenom = document.getElementById("prenom").value;
+  const cin = document.getElementById("cin").value;
+  const telephone = document.getElementById("telephone").value;
+  const email = document.getElementById("email").value;
+
+  if (!nom || !prenom || !cin) {
+    document.getElementById("erreur").innerText = "Nom, prenom et CIN sont obligatoires.";
+    return;
+  }
+
+  try {
+    await apiPost("/api/clients", { nom, prenom, cin, telephone, email });
+    document.getElementById("erreur").innerText = "";
+    document.getElementById("nom").value = "";
+    document.getElementById("prenom").value = "";
+    document.getElementById("cin").value = "";
+    document.getElementById("telephone").value = "";
+    document.getElementById("email").value = "";
+    charger();
+  } catch (e) {
+    document.getElementById("erreur").innerText = e.message;
+  }
+}
+
+verifierConnexion();
+charger();
+</script>
+</body>
+</html>

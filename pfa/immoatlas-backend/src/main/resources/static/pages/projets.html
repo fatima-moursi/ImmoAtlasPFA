@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Projets — IMMO ATLAS</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="app">
+  <div class="sidebar">
+    <div class="brand">IMMO ATLAS</div>
+    <a href="/pages/dashboard.html">Tableau de bord</a>
+    <a href="/pages/projets.html">Projets</a>
+    <a href="/pages/biens.html">Biens</a>
+    <a href="/pages/clients.html">Clients</a>
+    <a href="/pages/reservations.html">Réservations</a>
+    <a href="/pages/ventes.html">Ventes</a>
+    <a href="/pages/paiements.html">Paiements</a>
+    <a href="#" onclick="deconnecter()">Se déconnecter</a>
+  </div>
+
+  <div class="main">
+    <h1>Projets immobiliers</h1>
+
+    <div class="card">
+      <h3>Nouveau projet</h3>
+      <div id="erreur" style="color:red;"></div>
+      <input type="text" id="nom" placeholder="Nom du projet">
+      <input type="text" id="ville" placeholder="Ville">
+      <input type="text" id="adresse" placeholder="Adresse">
+      <button onclick="creerProjet()">Ajouter</button>
+    </div>
+
+    <div class="card">
+      <h3>Liste des projets</h3>
+      <table>
+        <thead>
+          <tr><th>Nom</th><th>Ville</th><th>Statut</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script>
+async function charger() {
+  const projets = await apiGet("/api/projets");
+  const tbody = document.getElementById("tbody");
+  tbody.innerHTML = "";
+  projets.forEach(p => {
+    tbody.innerHTML += `
+      <tr>
+        <td>${p.nom}</td>
+        <td>${p.ville || "-"}</td>
+        <td>${p.statut}</td>
+        <td><button onclick="supprimerProjet(${p.idProjet})">Supprimer</button></td>
+      </tr>
+    `;
+  });
+}
+
+async function creerProjet() {
+  const nom = document.getElementById("nom").value;
+  const ville = document.getElementById("ville").value;
+  const adresse = document.getElementById("adresse").value;
+
+  if (!nom) {
+    document.getElementById("erreur").innerText = "Le nom est obligatoire.";
+    return;
+  }
+
+  try {
+    await apiPost("/api/projets", { nom, ville, adresse, statut: "EN_COURS" });
+    document.getElementById("erreur").innerText = "";
+    document.getElementById("nom").value = "";
+    document.getElementById("ville").value = "";
+    document.getElementById("adresse").value = "";
+    charger();
+  } catch (e) {
+    document.getElementById("erreur").innerText = e.message;
+  }
+}
+
+async function supprimerProjet(id) {
+  if (!confirm("Supprimer ce projet ?")) return;
+  await apiDelete("/api/projets/" + id);
+  charger();
+}
+
+verifierConnexion();
+charger();
+</script>
+</body>
+</html>                 

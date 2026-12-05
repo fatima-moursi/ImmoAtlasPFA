@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Paiements — IMMO ATLAS</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="app">
+  <div class="sidebar">
+    <div class="brand">IMMO ATLAS</div>
+    <a href="/pages/dashboard.html">Tableau de bord</a>
+    <a href="/pages/projets.html">Projets</a>
+    <a href="/pages/biens.html">Biens</a>
+    <a href="/pages/clients.html">Clients</a>
+    <a href="/pages/reservations.html">Réservations</a>
+    <a href="/pages/ventes.html">Ventes</a>
+    <a href="/pages/paiements.html">Paiements</a>
+    <a href="#" onclick="deconnecter()">Se déconnecter</a>
+  </div>
+
+  <div class="main">
+    <h1>Paiements</h1>
+
+    <div class="card" id="infoVente">
+      <!-- Rempli en JS avec les infos de la vente selectionnee -->
+    </div>
+
+    <div class="card" id="carteFormulaire">
+      <h3>Nouveau paiement</h3>
+      <div id="erreur" style="color:red;"></div>
+      <input type="number" id="montant" placeholder="Montant (DH)">
+      <select id="modePaiement">
+        <option value="ESPECES">Espèces</option>
+        <option value="CHEQUE">Chèque</option>
+        <option value="VIREMENT">Virement</option>
+      </select>
+      <input type="text" id="reference" placeholder="Référence (ex: numéro de chèque)">
+      <button onclick="creerPaiement()">Enregistrer le paiement</button>
+    </div>
+
+    <div class="card">
+      <h3>Historique des paiements</h3>
+      <table>
+        <thead>
+          <tr><th>Date</th><th>Montant</th><th>Mode</th><th>Référence</th><th>Statut</th></tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script>
+// On recupere l'id de la vente depuis l'URL : paiements.html?vente=3
+const params = new URLSearchParams(window.location.search);
+const idVente = params.get("vente");
+
+async function charger() {
+  if (!idVente) {
+    document.getElementById("infoVente").innerHTML =
+      `<p>Aucune vente sélectionnée. Retourne sur la page <a href="/pages/ventes.html">Ventes</a> et clique sur "Paiements" pour une vente.</p>`;
+    document.getElementById("carteFormulaire").style.display = "none";
+    return;
+  }
+
+  const vente = await apiGet("/api/ventes/" + idVente);
+  const paiements = await apiGet("/api/paiements/vente/" + idVente);
+
+  const dejaPaye = paiements.reduce((total, p) => total + p.montant, 0);
+  const restant = vente.prixVente - dejaPaye;
+
+  document.getElementById("infoVente").innerHTML = `
+    <h3>Vente ${vente.reference}</h3>
+    <p>Bien : ${vente.bien ? vente.bien.reference : "-"}</p>
+    <p>Prix de vente : ${vente.prixVente} DH</p>
+    <p>Déjà payé : ${dejaPaye} DH</p>
+    <p><b>Restant à payer : ${restant} DH</b></p>
+  `;
+
+  const tbody = document.getElementById("tbody");
+  tbody.innerHTML = "";
+  paiements.forEach(p => {
+    tbody.innerHTML += `
+      <tr>
+        <td>${p.datePaiement}</td>
+        <td>${p.montant} DH</td>
+        <td>${p.modePaiement}</td>
+        <td>${p.reference || "-"}</td>
+        <td>${p.statut}</td>
+      </tr>
+    `;
+  });
+}
+
+async function creerPaiement() {
+  const montant = document.getElementById("montant").value;
+  const modePaiement = document.getElementById("modePaiement").value;
+  const reference = document.getElementById("reference").value;
+
+  if (!montant) {
+    document.getElementById("erreur").innerText = "Le montant est obligatoire.";
+    return;
+  }
+
+  try {
+    await apiPost("/api/paiements", {
+      idVente: idVente,
+      montant: parseFloat(montant),
+      modePaiement: modePaiement,
+      reference: reference
+    });
+    document.getElementById("erreur").innerText = "";
+    document.getElementById("montant").value = "";
+    document.getElementById("reference").value = "";
+    charger();
+  } catch (e) {
+    document.getElementById("erreur").innerText = e.message;
+  }
+}
+
+verifierConnexion();
+charger();
+</script>
+</body>
+</html>

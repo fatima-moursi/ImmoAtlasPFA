@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Connexion — IMMO ATLAS</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="login-wrap">
+    <div class="login-card">
+      <h1>IMMO ATLAS</h1>
+      <div id="erreur" style="color:red; margin-bottom:10px;"></div>
+
+      <input type="email" id="email" placeholder="Email">
+      <input type="password" id="motDePasse" placeholder="Mot de passe">
+      <button onclick="seConnecter()">Se connecter</button>
+
+      <div class="hint">
+        admin@immoatlas.ma / admin123
+      </div>
+    </div>
+  </div>
+
+<script>
+async function seConnecter() {
+  const email = document.getElementById("email").value;
+  const motDePasse = document.getElementById("motDePasse").value;
+
+  // On encode email:motDePasse en base64 pour l'authentification HTTP Basic
+  const credentials = btoa(email + ":" + motDePasse);
+
+  try {
+    const response = await fetch("/api/utilisateurs", {
+      headers: { "Authorization": "Basic " + credentials }
+    });
+
+    if (response.ok) {
+      // On sauvegarde les identifiants pour les pages suivantes
+      sessionStorage.setItem("auth", credentials);
+      sessionStorage.setItem("email", email);
+      window.location.href = "/pages/dashboard.html";
+    } else {
+      document.getElementById("erreur").innerText = "Email ou mot de passe incorrect.";
+    }
+  } catch (e) {
+    document.getElementById("erreur").innerText = "Erreur de connexion au serveur.";
+  }
+}
+</script>
+</body>
+</html>

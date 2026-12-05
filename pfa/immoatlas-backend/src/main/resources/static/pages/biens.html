@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Biens — IMMO ATLAS</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="app">
+  <div class="sidebar">
+    <div class="brand">IMMO ATLAS</div>
+    <a href="/pages/dashboard.html">Tableau de bord</a>
+    <a href="/pages/projets.html">Projets</a>
+    <a href="/pages/biens.html">Biens</a>
+    <a href="/pages/clients.html">Clients</a>
+    <a href="/pages/reservations.html">Réservations</a>
+    <a href="/pages/ventes.html">Ventes</a>
+    <a href="/pages/paiements.html">Paiements</a>
+    <a href="#" onclick="deconnecter()">Se déconnecter</a>
+  </div>
+
+  <div class="main">
+    <h1>Biens immobiliers</h1>
+
+    <div class="card">
+      <h3>Nouveau bien</h3>
+      <div id="erreur" style="color:red;"></div>
+      <input type="text" id="reference" placeholder="Référence (ex: BIEN-001)">
+      <select id="idProjet"></select>
+      <input type="text" id="type" placeholder="Type (Appartement, Villa...)">
+      <input type="number" id="surface" placeholder="Surface (m²)">
+      <input type="number" id="prix" placeholder="Prix (DH)">
+      <button onclick="creerBien()">Ajouter</button>
+    </div>
+
+    <div class="card">
+      <h3>Liste des biens</h3>
+      <table>
+        <thead>
+          <tr><th>Référence</th><th>Type</th><th>Prix</th><th>Statut</th></tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script>
+async function chargerProjetsSelect() {
+  const projets = await apiGet("/api/projets");
+  const select = document.getElementById("idProjet");
+  select.innerHTML = projets.map(p => `<option value="${p.idProjet}">${p.nom}</option>`).join("");
+}
+
+async function charger() {
+  const biens = await apiGet("/api/biens");
+  const tbody = document.getElementById("tbody");
+  tbody.innerHTML = "";
+  biens.forEach(b => {
+    tbody.innerHTML += `
+      <tr>
+        <td>${b.reference}</td>
+        <td>${b.type}</td>
+        <td>${b.prix} DH</td>
+        <td>${b.statut}</td>
+      </tr>
+    `;
+  });
+}
+
+async function creerBien() {
+  const reference = document.getElementById("reference").value;
+  const idProjet = document.getElementById("idProjet").value;
+  const type = document.getElementById("type").value;
+  const surface = document.getElementById("surface").value;
+  const prix = document.getElementById("prix").value;
+
+  if (!reference || !type || !prix || !idProjet) {
+    document.getElementById("erreur").innerText = "Reference, type, prix et projet sont obligatoires.";
+    return;
+  }
+
+  try {
+    await apiPost("/api/biens", {
+      reference: reference,
+      type: type,
+      surface: parseFloat(surface) || null,
+      prix: parseFloat(prix),
+      projet: { idProjet: parseInt(idProjet) }
+    });
+    document.getElementById("erreur").innerText = "";
+    document.getElementById("reference").value = "";
+    document.getElementById("type").value = "";
+    document.getElementById("surface").value = "";
+    document.getElementById("prix").value = "";
+    charger();
+  } catch (e) {
+    document.getElementById("erreur").innerText = e.message;
+  }
+}
+
+verifierConnexion();
+chargerProjetsSelect();
+charger();
+</script>
+</body>
+</html>

@@ -1,0 +1,229 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
+:root {
+  --navy: #0e3349;
+  --navy-dark: #081f2c;
+  --accent: #c01166;
+  --accent-dark: #8f0c4d;
+  --bg: #f3f5f8;
+  --text: #24303d;
+  --border: #e3e7ec;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Poppins', Arial, sans-serif;
+  color: var(--text);
+}
+
+/* ---------- Page de login ---------- */
+.login-wrap {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(180deg, rgba(8,31,44,0.35), rgba(8,31,44,0.75)), url("/images/login-background.jpg");
+  background-size: cover;
+  background-position: center;
+}
+
+.login-card {
+  background: rgba(255,255,255,0.97);
+  border-radius: 16px;
+  padding: 45px 40px;
+  width: 360px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.35);
+}
+
+.login-card h1 {
+  text-align: center;
+  color: var(--navy);
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin-bottom: 28px;
+}
+
+.login-card input {
+  width: 100%;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.login-card input:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(192,17,102,0.15);
+}
+
+.login-card button {
+  width: 100%;
+  padding: 13px;
+  background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.login-card button:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(192,17,102,0.35);
+}
+
+.hint {
+  margin-top: 18px;
+  font-size: 12px;
+  color: #9aa5b1;
+  text-align: center;
+}
+
+/* ---------- Layout general (apres connexion) ---------- */
+.app {
+  display: flex;
+  min-height: 100vh;
+  background: var(--bg);
+}
+
+.sidebar {
+  width: 230px;
+  background: linear-gradient(180deg, var(--navy), var(--navy-dark));
+  color: white;
+  padding: 24px 0;
+}
+
+.sidebar .brand {
+  padding: 0 24px 22px;
+  font-weight: 700;
+  font-size: 19px;
+  letter-spacing: 1px;
+  border-bottom: 1px solid rgba(255,255,255,0.12);
+  margin-bottom: 14px;
+}
+
+.sidebar a {
+  display: block;
+  color: rgba(255,255,255,0.75);
+  text-decoration: none;
+  padding: 12px 24px;
+  font-size: 14px;
+  font-weight: 500;
+  border-left: 3px solid transparent;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.sidebar a:hover {
+  background: rgba(255,255,255,0.08);
+  color: white;
+  border-left-color: var(--accent);
+}
+
+.main {
+  flex: 1;
+  padding: 36px 40px;
+}
+
+.main h1 {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--navy);
+  margin-bottom: 24px;
+  padding-bottom: 12px;
+  border-bottom: 3px solid var(--accent);
+  display: inline-block;
+}
+
+/* ---------- Tableaux ---------- */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 12px rgba(14,51,73,0.06);
+}
+
+th, td {
+  padding: 13px 16px;
+  text-align: left;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+}
+
+th {
+  background: var(--navy);
+  color: white;
+  font-weight: 600;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+tbody tr:hover {
+  background: #f8f9fb;
+}
+
+/* ---------- Formulaires ---------- */
+.card {
+  background: white;
+  padding: 26px;
+  border-radius: 12px;
+  margin-bottom: 24px;
+  box-shadow: 0 2px 12px rgba(14,51,73,0.06);
+  border: 1px solid var(--border);
+}
+
+.card h3 {
+  color: var(--navy);
+  margin-bottom: 16px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+input, select, textarea {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 12px;
+  width: 100%;
+  font-family: inherit;
+  font-size: 14px;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(192,17,102,0.12);
+}
+
+button {
+  padding: 11px 18px;
+  background: var(--navy);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  transition: background 0.15s, transform 0.15s;
+}
+
+button:hover {
+  background: var(--navy-dark);
+  transform: translateY(-1px);
+}

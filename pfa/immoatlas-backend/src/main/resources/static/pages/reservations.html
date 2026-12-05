@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Réservations — IMMO ATLAS</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="app">
+  <div class="sidebar">
+    <div class="brand">IMMO ATLAS</div>
+    <a href="/pages/dashboard.html">Tableau de bord</a>
+    <a href="/pages/projets.html">Projets</a>
+    <a href="/pages/biens.html">Biens</a>
+    <a href="/pages/clients.html">Clients</a>
+    <a href="/pages/reservations.html">Réservations</a>
+    <a href="/pages/ventes.html">Ventes</a>
+    <a href="/pages/paiements.html">Paiements</a>
+    <a href="#" onclick="deconnecter()">Se déconnecter</a>
+  </div>
+
+  <div class="main">
+    <h1>Réservations</h1>
+
+    <div class="card">
+      <h3>Nouvelle réservation</h3>
+      <div id="erreur" style="color:red;"></div>
+      <select id="idClient"></select>
+      <select id="idBien"></select>
+      <select id="idUtilisateur"></select>
+      <input type="number" id="montantReservation" placeholder="Montant de la réservation (DH)">
+      <input type="number" id="dureeValidite" placeholder="Durée de validité (jours)">
+      <button onclick="creerReservation()">Réserver</button>
+    </div>
+
+    <div class="card">
+      <h3>Liste des réservations</h3>
+      <table>
+        <thead>
+          <tr><th>Client</th><th>Bien</th><th>Montant</th><th>Durée</th><th>Statut</th><th>Actions</th></tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script src="/js/api.js"></script>
+<script>
+async function chargerClientsSelect() {
+  const clients = await apiGet("/api/clients");
+  const select = document.getElementById("idClient");
+  select.innerHTML = clients.map(c => `<option value="${c.idClient}">${c.prenom} ${c.nom} (${c.cin})</option>`).join("");
+}
+
+async function chargerBiensSelect() {
+  const biens = await apiGet("/api/biens");
+  // RG5/RG6 : seul un bien DISPONIBLE peut etre reserve, donc on ne propose que ceux-la
+  const disponibles = biens.filter(b => b.statut === "DISPONIBLE");
+  const select = document.getElementById("idBien");
+  select.innerHTML = disponibles.map(b => `<option value="${b.idBien}">${b.reference} — ${b.prix} DH</option>`).join("");
+}
+
+async function chargerUtilisateursSelect() {
+  const utilisateurs = await apiGet("/api/utilisateurs");
+  const select = document.getElementById("idUtilisateur");
+  select.innerHTML = utilisateurs.map(u => `<option value="${u.idUtilisateur}">${u.prenom} ${u.nom}</option>`).join("");
+}
+
+async function charger() {
+  const reservations = await apiGet("/api/reservations");
+  const tbody = document.getElementById("tbody");
+  tbody.innerHTML = "";
+  reservations.forEach(r => {
+    const actions = r.statut === "EN_COURS"
+      ? `<button onclick="confirmerReservation(${r.idReservation})">Confirmer</button>
+         <button onclick="annulerReservation(${r.idReservation})">Annuler</button>`
+      : "-";
+    tbody.innerHTML += `
+      <tr>
+        <td>${r.client ? r.client.prenom + " " + r.client.nom : "-"}</td>
+        <td>${r.bien ? r.bien.reference : "-"}</td>
+        <td>${r.montantReservation != null ? r.montantReservation + " DH" : "-"}</td>
+        <td>${r.dureeValidite != null ? r.dureeValidite + " j" : "-"}</td>
+        <td>${r.statut}</td>
+        <td>${actions}</td>
+      </tr>
+    `;
+  });
+}
+
+async function creerReservation() {
+  const idClient = document.getElementById("idClient").value;
+  const idBien = document.getElementById("idBien").value;
+  const idUtilisateur = document.getElementById("idUtilisateur").value;
+  const montantReservation = document.getElementById("montantReservation").value;
+  const dureeValidite = document.getElementById("dureeValidite").value;
+
+  if (!idClient || !idBien || !idUtilisateur) {
+    document.getElementById("erreur").innerText = "Client, bien et commercial sont obligatoires.";
+    return;
+  }
+
+  try {
+    await apiPost("/api/reservations", {
+      idClient: idClient,
+      idBien: idBien,
+      idUtilisateur: idUtilisateur,
+      montantReservation: montantReservation ? parseFloat(montantReservation) : null,
+      dureeValidite: dureeValidite ? parseInt(dureeValidite) : null
+    });
+    document.getElementById("erreur").innerText = "";
+    document.getElementById("montantReservation").value = "";
+    document.getElementById("dureeValidite").value = "";
+    chargerBiensSelect(); // le bien reserve ne doit plus apparaitre dans la liste des disponibles
+    charger();
+  } catch (e) {
+    document.getElementById("erreur").innerText = e.message;
+  }
+}
+
+async function confirmerReservation(id) {
+  await apiPut("/api/reservations/" + id + "/confirmer");
+  charger();
+}
+
+async function annulerReservation(id) {
+  await apiPut("/api/reservations/" + id + "/annuler");
+  charger();
+  chargerBiensSelect(); // le bien redevient disponible, donc il doit reapparaitre dans la liste
+}
+
+verifierConnexion();
+chargerClientsSelect();
+chargerBiensSelect();
+chargerUtilisateursSelect();
+charger();
+</script>
+</body>
+</html>

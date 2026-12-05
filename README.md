@@ -56,7 +56,4 @@ src/main/
 |---|---|
 | `admin@immoatlas.ma` | `admin123` |
 
-## Captures d'écran
 
-![Connexion](docs/screenshots/login.png)
-![Tableau de bord](docs/screenshots/dashboard.png)
